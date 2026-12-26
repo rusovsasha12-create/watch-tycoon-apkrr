@@ -1,9 +1,8 @@
-const CACHE_NAME = 'watch-tycoon-drip-shop-v6';
+const CACHE_NAME = 'watch-tycoon-drip-photos-v8';
 const APP_SHELL = [
   './', './index.html', './drip-shop.js', './manifest.webmanifest',
   './favicon.ico', './icons/icon-192.png', './icons/icon-512.png',
-  './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
-  ...Array.from({ length: 16 }, (_, i) => './drip-assets/item-' + String(i + 1).padStart(2, '0') + '.webp')
+  './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
 ];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -26,7 +25,10 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       try {
         const response = await fetch(request);
-        if (response && response.ok) { const cache = await caches.open(CACHE_NAME); cache.put('./index.html', response.clone()).catch(() => {}); }
+        if (response && response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          cache.put('./index.html', response.clone()).catch(() => {});
+        }
         return response;
       } catch (error) {
         return (await caches.match('./index.html')) || Response.error();
