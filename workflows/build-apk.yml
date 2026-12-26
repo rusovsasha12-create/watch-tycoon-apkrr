@@ -1,0 +1,86 @@
+name: Build WATCH TYCOON APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'www/**'
+      - 'assets/**'
+      - '.github/workflows/build-apk.yml'
+      - 'package.json'
+      - 'capacitor.config.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: watch-tycoon-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22 (Capacitor 8)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+
+      - name: Verify project files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f package.json || { echo 'Missing package.json in repository root'; exit 1; }
+          test -f capacitor.config.json || { echo 'Missing capacitor.config.json in repository root'; exit 1; }
+          test -f www/index.html || { echo 'Missing www/index.html'; exit 1; }
+          test -f www/manifest.webmanifest || { echo 'Missing www/manifest.webmanifest'; exit 1; }
+          test -f assets/logo.png || { echo 'Missing assets/logo.png (1024x1024 app icon source)'; exit 1; }
+          echo 'Project structure OK.'
+
+      - name: Install Node dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Create native Android project
+        run: npx cap add android
+
+      - name: Generate Android launcher and splash assets
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#102b25' --splashBackgroundColor '#0b1720'
+
+      - name: Sync web game into Android project
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug
+          test -f app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WATCH-TYCOON-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
