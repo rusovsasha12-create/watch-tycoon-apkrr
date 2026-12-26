@@ -1,8 +1,9 @@
-const CACHE_NAME = 'watch-tycoon-mobile-settings-v5';
+const CACHE_NAME = 'watch-tycoon-drip-shop-v6';
 const APP_SHELL = [
   './', './index.html', './drip-shop.js', './manifest.webmanifest',
   './favicon.ico', './icons/icon-192.png', './icons/icon-512.png',
-  './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
+  './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
+  ...Array.from({ length: 16 }, (_, i) => './drip-assets/item-' + String(i + 1).padStart(2, '0') + '.webp')
 ];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
