@@ -1,9 +1,17 @@
-const CACHE_NAME = 'watch-tycoon-drip-photos-v8';
+const CACHE_NAME = 'watch-tycoon-tiktok-v6';
 const APP_SHELL = [
-  './', './index.html', './drip-shop.js', './manifest.webmanifest',
-  './favicon.ico', './icons/icon-192.png', './icons/icon-512.png',
-  './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
+  './',
+  './index.html',
+  './drip-shop.js',
+  './tiktok-channel.js',
+  './manifest.webmanifest',
+  './favicon.ico',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png'
 ];
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
@@ -11,16 +19,21 @@ self.addEventListener('install', event => {
     await self.skipWaiting();
   })());
 });
+
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith('watch-tycoon-') && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await Promise.all(keys
+      .filter(key => key.startsWith('watch-tycoon-') && key !== CACHE_NAME)
+      .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
@@ -36,5 +49,6 @@ self.addEventListener('fetch', event => {
     })());
     return;
   }
+
   event.respondWith((async () => (await caches.match(request)) || fetch(request))());
 });
