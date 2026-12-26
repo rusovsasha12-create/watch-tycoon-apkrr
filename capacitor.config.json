@@ -1,0 +1,8 @@
+{
+  "appId": "com.watchtycoon.game",
+  "appName": "WATCH TYCOON",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0b1720"
+  }
+}

@@ -1,0 +1,9 @@
+1) Распакуй ZIP.
+2) Загрузить ВСЁ содержимое папки в корень репозитория GitHub, включая скрытую папку .github.
+3) Commit changes в ветку main.
+4) Actions → Build WATCH TYCOON APK → Run workflow → main → Run workflow.
+5) После зелёной галочки открыть запуск → Artifacts → WATCH-TYCOON-APK.
+6) Распаковать Artifact ZIP; файл для телефона называется app-debug.apk.
+
+Если workflow не появился: проверь путь .github/workflows/build-apk.yml и включён ли GitHub Actions.
+Если сборка красная: открыть failed run → Build Android APK → открыть первую красную задачу и скопировать первую ошибку.
