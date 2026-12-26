@@ -1,6 +1,6 @@
-const CACHE_NAME = 'watch-tycoon-mobile-settings-v4';
+const CACHE_NAME = 'watch-tycoon-mobile-settings-v5';
 const APP_SHELL = [
-  './', './index.html', './manifest.webmanifest',
+  './', './index.html', './drip-shop.js', './manifest.webmanifest',
   './favicon.ico', './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
 ];
