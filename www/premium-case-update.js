@@ -46,29 +46,11 @@
     { name: 'Chronos Eclipse', income: 48000000 },
     { name: 'Velora Golden One', income: 50000000 }
   ];
-  const PREMIUM_IMAGES = [
-    './assets/premium-watches/premium-01.webp',
-    './assets/premium-watches/premium-02.webp',
-    './assets/premium-watches/premium-03.webp',
-    './assets/premium-watches/premium-04.webp',
-    './assets/premium-watches/premium-05.webp',
-    './assets/premium-watches/premium-06.webp',
-    './assets/premium-watches/premium-07.webp',
-    './assets/premium-watches/premium-08.webp',
-    './assets/premium-watches/premium-09.webp',
-    './assets/premium-watches/premium-10.webp',
-    './assets/premium-watches/premium-11.webp',
-    './assets/premium-watches/premium-12.webp',
-    './assets/premium-watches/premium-13.webp',
-    './assets/premium-watches/premium-14.webp',
-    './assets/premium-watches/premium-15.webp',
-    './assets/premium-watches/premium-16.webp',
-    './assets/premium-watches/premium-17.webp',
-    './assets/premium-watches/premium-18.webp',
-    './assets/premium-watches/premium-19.webp',
-    './assets/premium-watches/premium-20.webp'
-  ];
-  const PREMIUM_CASE_IMAGE = './assets/premium-case.webp';
+  // Use 20 distinct watch photos already embedded in the original game.
+  // This keeps the update self-contained and avoids external/missing image files.
+  const PREMIUM_IMAGES = WATCH_IMAGES.slice(-20);
+  // Reuse the original legendary case artwork for the premium case cover.
+  const PREMIUM_CASE_IMAGE = document.querySelector('#cases .case.legend .case-photo')?.src || WATCH_IMAGES[99];
   const START_ID = watches.length;
 
   if (PREMIUM_MODELS.length !== 20 || PREMIUM_IMAGES.length !== 20 || WATCH_IMAGES.length !== START_ID) {
