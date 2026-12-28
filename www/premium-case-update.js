@@ -86,7 +86,7 @@
     .case.premium150 button{background:linear-gradient(180deg,#fff0b5,#e4ad36);color:#251805}
     .case.premium150 .odds p{max-height:220px;overflow:auto}
     .watch.premium-watch{border-color:#e9bd57;box-shadow:0 0 0 1px #e9bd5722,0 5px 16px #0004}
-    .watch.premium-watch .watch-photo{border-bottom-color:#f7d36b;object-fit:contain;object-position:center;background:#050b14;padding:7px}
+    .watch.premium-watch .watch-photo{border-bottom-color:#f7d36b;background-color:#050b14;padding:0}
     .watch.premium-watch .rarity{color:#ffdd79;text-shadow:0 0 9px #f5c44c66}
     .modal.premium-flash:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at center,#ffe58b66 0%,#ffc43c22 38%,transparent 72%);animation:wtPremiumFlash .85s ease-out both}
     .modalbox.premium-opening{position:relative;border:2px solid #ffe08a;background:radial-gradient(circle at 50% 0%,#8c641e 0%,#263047 46%,#101927 100%);box-shadow:0 0 25px #ffd65fbb,0 0 90px #ffb82b66}
@@ -142,13 +142,11 @@
   renderWatches = function() {
     previousRenderWatches();
     document.querySelectorAll('#watches .watch').forEach(card => {
-      const image = card.querySelector('.watch-photo');
-      if (!image) return;
-      const source = image.getAttribute('src') || '';
-      if (!PREMIUM_IMAGES.includes(source)) return;
+      const id = Number(card.dataset.watchId);
+      if (!Number.isInteger(id) || id < START_ID || id >= START_ID + PREMIUM_MODELS.length) return;
       card.classList.add('premium-watch');
       const rarity = card.querySelector('.rarity');
-      if (rarity) rarity.textContent = 'ПРЕМИАЛЬНЫЕ · ТОЛЬКО ИЗ КЕЙСА 150 МЛН';
+      if (rarity) rarity.textContent = 'ЗОЛОТЫЕ ПРЕМИАЛЬНЫЕ · ТОЛЬКО ИЗ КЕЙСА 150 МЛН';
     });
   };
 
@@ -215,8 +213,10 @@
 
     // One light-weight image change loop; cap it at 60 FPS for mobile devices.
     const delay = Math.max(40, Math.round(1000 / Math.min(60, effectiveFPS())));
+    setWatchSprite(photo, START_ID);
     const reel = window.setInterval(() => {
-      photo.src = PREMIUM_IMAGES[Math.floor(Math.random()*PREMIUM_IMAGES.length)];
+      const spriteId = START_ID + Math.floor(Math.random()*PREMIUM_MODELS.length);
+      setWatchSprite(photo, spriteId);
     }, delay);
 
     window.setTimeout(() => {
