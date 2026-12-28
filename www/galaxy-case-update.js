@@ -17,7 +17,7 @@
 
   const PRICE = 500_000_000;
   const START_ID = watches.length;
-  const SHEET_URL = './galaxy-watches.webp';
+  const SHEET_URL = './galaxy-watches.png';
   const MODELS = [
     ['Rolex Cosmograph Daytona',100_000_000],
     ['Audemars Piguet Royal Oak',121_052_632],
@@ -129,7 +129,7 @@
         const ctx = canvas.getContext('2d',{alpha:false});
         ctx.drawImage(sheet,(index%5)*cellW,Math.floor(index/5)*cellH,cellW,cellH,0,0,canvas.width,canvas.height);
         const id = START_ID+index;
-        WATCH_IMAGES.push(canvas.toDataURL('image/webp',0.88));
+        WATCH_IMAGES.push(canvas.toDataURL('image/png',0.88));
         watches.push({id,name,rarity:'ultra',rarityName:'Галактические',income:watchIncome,r:6,premiumCaseOnly:true,galaxyCaseOnly:true});
         state.inventory[id] = Math.max(0,Math.floor(Number(state.inventory[id])||0));
       });
@@ -144,7 +144,7 @@
       render();
       save();
     } catch (error) {
-      console.error('[WATCH TYCOON] Не удалось загрузить www/galaxy-watches.webp',error);
+      console.error('[WATCH TYCOON] Не удалось загрузить www/galaxy-watches.png',error);
       button.textContent = 'ФОТО ЧАСОВ НЕ ЗАГРУЖЕНО';
       button.disabled = true;
     }
