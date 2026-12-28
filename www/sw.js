@@ -1,13 +1,11 @@
-/* WATCH TYCOON service worker — cache refresh after Premium 150M update. */
-const CACHE_NAME = 'watch-tycoon-img-v15';
+/* WATCH TYCOON service worker — refresh for framed PNG watch photos and Galaxy case art. */
+const CACHE_NAME = 'watch-tycoon-img-v16';
 const APP_SHELL = [
   './',
   './index.html',
   './drip-shop.js',
   './premium-case-update.js',
   './galaxy-case-update.js',
-  './galaxy-watches.png',
-  './watch-atlas-120.png',
   './manifest.webmanifest',
   './favicon.ico',
   './icons/icon-192.png',
