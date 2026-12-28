@@ -1,10 +1,12 @@
 /* WATCH TYCOON service worker — cache refresh after Premium 150M update. */
-const CACHE_NAME = 'watch-tycoon-img-v13';
+const CACHE_NAME = 'watch-tycoon-img-v15';
 const APP_SHELL = [
   './',
   './index.html',
   './drip-shop.js',
   './premium-case-update.js',
+  './galaxy-case-update.js',
+  './galaxy-watches.png',
   './watch-atlas-120.png',
   './manifest.webmanifest',
   './favicon.ico',
