@@ -1,0 +1,84 @@
+name: Apply WATCH TYCOON photo pack
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'WATCH_TYCOON_photo_update.zip'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: watch-tycoon-photo-pack
+  cancel-in-progress: false
+
+jobs:
+  apply-photo-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Validate uploaded archive
+        run: |
+          test -s WATCH_TYCOON_photo_update.zip
+          python - <<'PY'
+          import zipfile
+          from pathlib import PurePosixPath
+
+          archive = zipfile.ZipFile("WATCH_TYCOON_photo_update.zip")
+          names = set(archive.namelist())
+          required = []
+          for i in range(1, 101):
+              required.append(f"WATCH_TYCOON_photo_update/www/watch-images/standard-{i:03d}.webp")
+          for i in range(1, 21):
+              required.append(f"WATCH_TYCOON_photo_update/www/watch-images/premium-gold-{i:02d}.png")
+          required += [
+              "WATCH_TYCOON_photo_update/apply_watch_photo_update.py",
+          ]
+          missing = [name for name in required if name not in names]
+          if missing:
+              raise SystemExit("Archive is incomplete; missing: " + ", ".join(missing[:10]))
+          for name in names:
+              if name.startswith("/") or ".." in PurePosixPath(name).parts:
+                  raise SystemExit("Unsafe archive path: " + name)
+          print("Archive verified: 100 regular WebP + 20 premium PNG.")
+          PY
+
+      - name: Install images and run the verified updater
+        run: |
+          mkdir -p www/watch-images
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+
+          archive = zipfile.ZipFile("WATCH_TYCOON_photo_update.zip")
+          prefix = "WATCH_TYCOON_photo_update/www/watch-images/"
+          for member in archive.namelist():
+              if member.startswith(prefix) and not member.endswith("/"):
+                  relative = member[len(prefix):]
+                  target = Path("www/watch-images") / relative
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(archive.read(member))
+          updater = "WATCH_TYCOON_photo_update/apply_watch_photo_update.py"
+          Path("apply_watch_photo_update.py").write_bytes(archive.read(updater))
+          PY
+          python apply_watch_photo_update.py
+          rm -f apply_watch_photo_update.py WATCH_TYCOON_photo_update.zip
+
+      - name: Commit and push installed update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add www/index.html www/premium-case-update.js www/sw.js www/watch-images
+          git add -u -- WATCH_TYCOON_photo_update.zip apply_watch_photo_update.py
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Install new 120 watch collection photos"
+            git push
+          fi
