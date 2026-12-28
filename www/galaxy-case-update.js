@@ -48,6 +48,7 @@
     .watch .watch-photo{display:block;width:calc(100% + 18px);aspect-ratio:1/1;object-fit:contain!important;object-position:center;background:radial-gradient(ellipse at 50% 42%,#251044 0%,#0b0b18 74%);border:1.5px solid #9c69d8;border-bottom:1.5px solid #9c69d8;border-radius:12px;box-sizing:border-box;margin:-9px -9px 8px;padding:7px;box-shadow:inset 0 0 18px #9b42e533,0 0 0 1px #ffffff12,0 6px 16px #0006}
     .watch:hover .watch-photo{transform:none}
     .watch.galaxy-watch .watch-photo{object-fit:contain!important;border-color:#c17aff;background:radial-gradient(circle at 50% 42%,#311253,#090313 76%);box-shadow:0 0 15px #a34ce855,inset 0 0 20px #a34ce833}
+    .modalbox .modalphoto{object-fit:contain!important;object-position:center;background:radial-gradient(circle at 50% 42%,#241044,#080510 76%);border:2px solid #bd75ff;padding:8px;box-sizing:border-box;box-shadow:0 0 18px #a34ce855}
     @media(max-width:680px){.watch .watch-photo{width:calc(100% + 14px);margin:-7px -7px 7px;padding:6px;border-radius:10px}.case.galaxy500 .case-photo{max-width:150px}}
     .case.galaxy500 strong{color:#f1d6ff;text-shadow:0 0 12px #9d43e8}
     .case.galaxy500 .price{color:#e8b8ff;text-shadow:0 0 12px #a84bff}
@@ -246,23 +247,36 @@
     });
   }
 
+  const pngConverted = new WeakMap();
   function convertWatchPhotoToPng(img) {
-    if(!img || img.dataset.wtPngDone) return;
+    if(!img) return;
+    const source = img.getAttribute('src') || '';
+    if(!source.startsWith('data:image/webp') || pngConverted.get(img) === source) return;
+    pngConverted.set(img,source);
     const convert = () => {
-      if(!img.isConnected || img.dataset.wtPngDone) return;
-      const source = img.getAttribute('src') || '';
-      if(!source.startsWith('data:image/webp')) { img.dataset.wtPngDone='1'; return; }
-      if(!img.naturalWidth || !img.naturalHeight) return;
+      if(!img.isConnected || (img.getAttribute('src') || '') !== source || !img.naturalWidth || !img.naturalHeight) return;
       const canvas = document.createElement('canvas');
       canvas.width=img.naturalWidth; canvas.height=img.naturalHeight;
       const ctx=canvas.getContext('2d');
       if(!ctx) return;
       ctx.drawImage(img,0,0,canvas.width,canvas.height);
-      img.dataset.wtPngDone='1';
-      img.src=canvas.toDataURL('image/png');
+      const png = canvas.toDataURL('image/png');
+      pngConverted.set(img,png);
+      img.src=png;
     };
     if(img.complete && img.naturalWidth) convert();
     else img.addEventListener('load',convert,{once:true});
+  }
+
+  function convertVisibleWatchPhotosToPng() {
+    document.querySelectorAll('#watches .watch-photo').forEach(convertWatchPhotoToPng);
+  }
+
+  const modalPhoto = document.getElementById('modalphoto');
+  if(modalPhoto && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => convertWatchPhotoToPng(modalPhoto))
+      .observe(modalPhoto,{attributes:true,attributeFilter:['src']});
+    convertWatchPhotoToPng(modalPhoto);
   }
 
   function convertVisibleWatchPhotosToPng() {
