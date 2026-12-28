@@ -1,5 +1,5 @@
 /* WATCH TYCOON service worker — cache refresh after Premium 150M update. */
-const CACHE_NAME = 'watch-tycoon-sprite-v10';
+const CACHE_NAME = 'watch-tycoon-sprite-v11';
 const APP_SHELL = [
   './',
   './index.html',
