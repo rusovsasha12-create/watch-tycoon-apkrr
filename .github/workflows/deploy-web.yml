@@ -28,6 +28,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Convert watch atlas to PNG
+        run: |
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image
+          Image.open("www/watch-atlas-120.webp").convert("RGB").save(
+              "www/watch-atlas-120.png", format="PNG", optimize=True
+          )
+          PY
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
