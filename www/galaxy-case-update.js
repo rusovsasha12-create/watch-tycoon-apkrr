@@ -47,6 +47,7 @@
     ['Daniel Roth Tourbillon',478_947_368],
     ['Longines Spirit',500_000_000]
   ];
+  const FALLBACK_WATCH_IMAGES = WATCH_IMAGES.slice(-20);
   const GALAXY_WATCH_PATHS = MODELS.map((_, index) =>
     `./galaxy-assets/watches/galaxy-watch-${String(index+1).padStart(2,'0')}.webp`
   );
@@ -295,7 +296,12 @@
 
   async function installModels() {
     try {
-      const images = await Promise.all(GALAXY_WATCH_PATHS.map(preloadGalaxyWatchImage));
+      const images = await Promise.all(GALAXY_WATCH_PATHS.map((path,index) =>
+        preloadGalaxyWatchImage(path).catch(error => {
+          console.warn('[WATCH TYCOON] Используется прежнее фото галактических часов до установки нового набора.',error);
+          return FALLBACK_WATCH_IMAGES[index] || FALLBACK_WATCH_IMAGES[0];
+        })
+      ));
       MODELS.forEach(([name,watchIncome],index) => {
         const id = START_ID+index;
         WATCH_IMAGES[id] = images[index];
