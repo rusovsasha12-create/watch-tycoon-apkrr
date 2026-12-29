@@ -80,7 +80,7 @@
   const card = document.createElement('article');
   card.className = 'case galaxy500';
   card.innerHTML = `
-    <img class="case-photo" src="${createGalaxyCasePng()}" alt="Космический кейс «Галактики»" loading="eager" decoding="async">
+    <img class="case-photo" src="./galaxy-assets/galaxy-case.webp" alt="Космический кейс «Галактики»" loading="eager" decoding="async">
     <strong>🌌 КЕЙС «ГАЛАКТИКИ»</strong>
     <small>20 эксклюзивных часов. Каждый экземпляр приносит от 100 до 500 млн $/сек. Шанс каждой модели — 5%.</small>
     <div class="price">500 000 000 $</div>
