@@ -1,0 +1,81 @@
+name: Install WATCH TYCOON Galaxy watch photos
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'WATCH_TYCOON_GALAXY_WATCHES.zip'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: watch-tycoon-galaxy-watches
+  cancel-in-progress: false
+
+jobs:
+  install-galaxy-photos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Validate archive
+        run: |
+          python - <<'PY'
+          import zipfile
+          from pathlib import PurePosixPath
+
+          archive = zipfile.ZipFile("WATCH_TYCOON_GALAXY_WATCHES.zip")
+          names = set(archive.namelist())
+          prefix = "WATCH_TYCOON_GALAXY_WATCHES/www/galaxy-assets/watches/"
+          required = [prefix + f"galaxy-watch-{i:02d}.webp" for i in range(1, 21)]
+          missing = [name for name in required if name not in names]
+          if missing:
+              raise SystemExit("Missing galaxy watch images: " + ", ".join(missing))
+          for name in names:
+              path = PurePosixPath(name)
+              if name.startswith("/") or ".." in path.parts:
+                  raise SystemExit("Unsafe archive path: " + name)
+          for name in required:
+              data = archive.read(name)
+              if len(data) < 1000 or not data.startswith(b"RIFF") or data[8:12] != b"WEBP":
+                  raise SystemExit("Invalid WebP file: " + name)
+          print("Validated all 20 separate framed Galaxy watch photos.")
+          PY
+
+      - name: Install Galaxy watch images
+        run: |
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+
+          archive = zipfile.ZipFile("WATCH_TYCOON_GALAXY_WATCHES.zip")
+          prefix = "WATCH_TYCOON_GALAXY_WATCHES/www/galaxy-assets/watches/"
+          target_dir = Path("www/galaxy-assets/watches")
+          target_dir.mkdir(parents=True, exist_ok=True)
+          for i in range(1, 21):
+              name = prefix + f"galaxy-watch-{i:02d}.webp"
+              (target_dir / f"galaxy-watch-{i:02d}.webp").write_bytes(archive.read(name))
+          PY
+          rm -f WATCH_TYCOON_GALAXY_WATCHES.zip
+
+      - name: Commit installed images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add www/galaxy-assets/watches
+          git add -u -- WATCH_TYCOON_GALAXY_WATCHES.zip
+          git commit -m "Install 20 framed Galaxy watch photos"
+          git push
+
+      - name: Start Android builds
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run main.yml --ref main
+          gh workflow run build-apk.yml --ref main

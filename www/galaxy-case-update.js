@@ -1,5 +1,5 @@
 /* WATCH TYCOON — Galaxy Case 500M update.
- * Loads one optimized 5x4 sprite sheet and crops each watch once for reuse.
+ * Loads 20 separate framed watch photos from galaxy-assets/watches.
  * Existing save keys and inventory are preserved.
  */
 (() => {
@@ -17,7 +17,17 @@
 
   const PRICE = 500_000_000;
   const START_ID = watches.length;
-  const SOURCE_WATCH_IMAGES = WATCH_IMAGES.slice(-20);
+  const GALAXY_WATCH_PATHS = MODELS.map((_, index) =>
+    `./galaxy-assets/watches/galaxy-watch-${String(index+1).padStart(2,'0')}.webp`
+  );
+  function preloadGalaxyWatchImage(path) {
+    return new Promise((resolve,reject) => {
+      const image = new Image();
+      image.onload = () => resolve(path);
+      image.onerror = () => reject(new Error('Не загружено фото галактических часов: '+path));
+      image.src = path;
+    });
+  }
   const MODELS = [
     ['Rolex Cosmograph Daytona',100_000_000],
     ['Audemars Piguet Royal Oak',121_052_632],
@@ -285,10 +295,7 @@
 
   async function installModels() {
     try {
-      const images = await Promise.all(MODELS.map((model,index) => makeGalaxyWatchPng(
-        SOURCE_WATCH_IMAGES[index] || SOURCE_WATCH_IMAGES[index % Math.max(1,SOURCE_WATCH_IMAGES.length)] || '',
-        index
-      )));
+      const images = await Promise.all(GALAXY_WATCH_PATHS.map(preloadGalaxyWatchImage));
       MODELS.forEach(([name,watchIncome],index) => {
         const id = START_ID+index;
         WATCH_IMAGES[id] = images[index];
