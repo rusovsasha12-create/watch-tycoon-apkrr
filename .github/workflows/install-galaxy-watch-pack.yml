@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - 'WATCH_TYCOON_GALAXY_WATCHES.zip'
+      - 'WATCH_TYCOON_GALAXY_WATCHES_UPLOAD.zip'
 
 permissions:
   contents: write
@@ -24,13 +25,28 @@ jobs:
         with:
           persist-credentials: true
 
+      - name: Locate uploaded archive
+        id: archive
+        run: |
+          if [ -f WATCH_TYCOON_GALAXY_WATCHES_UPLOAD.zip ]; then
+            echo "path=WATCH_TYCOON_GALAXY_WATCHES_UPLOAD.zip" >> "$GITHUB_OUTPUT"
+          elif [ -f WATCH_TYCOON_GALAXY_WATCHES.zip ]; then
+            echo "path=WATCH_TYCOON_GALAXY_WATCHES.zip" >> "$GITHUB_OUTPUT"
+          else
+            echo "Galaxy photo archive not found."
+            exit 1
+          fi
+
       - name: Validate archive
+        env:
+          ARCHIVE_PATH: ${{ steps.archive.outputs.path }}
         run: |
           python - <<'PY'
+          import os
           import zipfile
           from pathlib import PurePosixPath
 
-          archive = zipfile.ZipFile("WATCH_TYCOON_GALAXY_WATCHES.zip")
+          archive = zipfile.ZipFile(os.environ["ARCHIVE_PATH"])
           names = set(archive.namelist())
           prefix = "WATCH_TYCOON_GALAXY_WATCHES/www/galaxy-assets/watches/"
           required = [prefix + f"galaxy-watch-{i:02d}.webp" for i in range(1, 21)]
@@ -49,12 +65,15 @@ jobs:
           PY
 
       - name: Install Galaxy watch images
+        env:
+          ARCHIVE_PATH: ${{ steps.archive.outputs.path }}
         run: |
           python - <<'PY'
+          import os
           import zipfile
           from pathlib import Path
 
-          archive = zipfile.ZipFile("WATCH_TYCOON_GALAXY_WATCHES.zip")
+          archive = zipfile.ZipFile(os.environ["ARCHIVE_PATH"])
           prefix = "WATCH_TYCOON_GALAXY_WATCHES/www/galaxy-assets/watches/"
           target_dir = Path("www/galaxy-assets/watches")
           target_dir.mkdir(parents=True, exist_ok=True)
@@ -62,14 +81,16 @@ jobs:
               name = prefix + f"galaxy-watch-{i:02d}.webp"
               (target_dir / f"galaxy-watch-{i:02d}.webp").write_bytes(archive.read(name))
           PY
-          rm -f WATCH_TYCOON_GALAXY_WATCHES.zip
+          rm -f "$ARCHIVE_PATH"
 
       - name: Commit installed images
+        env:
+          ARCHIVE_PATH: ${{ steps.archive.outputs.path }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add www/galaxy-assets/watches
-          git add -u -- WATCH_TYCOON_GALAXY_WATCHES.zip
+          git add -u -- "$ARCHIVE_PATH"
           git commit -m "Install 20 framed Galaxy watch photos"
           git push
 
@@ -77,5 +98,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          gh workflow run deploy-web.yml --ref main
           gh workflow run main.yml --ref main
           gh workflow run build-apk.yml --ref main
