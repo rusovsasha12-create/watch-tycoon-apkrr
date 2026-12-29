@@ -17,9 +17,6 @@
 
   const PRICE = 500_000_000;
   const START_ID = watches.length;
-  const GALAXY_WATCH_PATHS = MODELS.map((_, index) =>
-    `./galaxy-assets/watches/galaxy-watch-${String(index+1).padStart(2,'0')}.webp`
-  );
   function preloadGalaxyWatchImage(path) {
     return new Promise((resolve,reject) => {
       const image = new Image();
@@ -50,6 +47,9 @@
     ['Daniel Roth Tourbillon',478_947_368],
     ['Longines Spirit',500_000_000]
   ];
+  const GALAXY_WATCH_PATHS = MODELS.map((_, index) =>
+    `./galaxy-assets/watches/galaxy-watch-${String(index+1).padStart(2,'0')}.webp`
+  );
   const style = document.createElement('style');
   style.textContent = `
     .case.galaxy500{position:relative;overflow:hidden;border:1px solid #bd68ff;background:radial-gradient(ellipse at 50% 0%,#8d32d955,transparent 58%),linear-gradient(145deg,#160629,#090511 75%);box-shadow:0 0 0 1px #b65bff33,0 8px 26px #0007,0 0 24px #a33cff25}
