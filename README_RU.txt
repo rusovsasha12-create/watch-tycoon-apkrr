@@ -1,21 +1,26 @@
-# WATCH TYCOON — обновление коллекции часов
+WATCH TYCOON — 20 framed Galaxy watch photos
+================================================
 
-В архиве находятся 100 отдельных WebP-фотографий обычной коллекции и 20 отдельных PNG-фотографий золотой премиальной коллекции. У каждой карточки есть собственная рамка; золотые часы выделены двойной золотой рамкой.
+Inside:
+  www/galaxy-assets/watches/galaxy-watch-01.webp
+  ...
+  www/galaxy-assets/watches/galaxy-watch-20.webp
 
-## Установка
+Each image is an individual crop of one watch from the supplied 20-watch sheet.
+All 20 images have the same purple/cyan frame and 512x512 dimensions.
 
-1. Сделайте резервную копию репозитория.
-2. Распакуйте содержимое архива в корень проекта WATCH TYCOON (рядом с папками `www`, `assets` и `package.json`).
-3. Убедитесь, что папка `www/watch-images/` содержит 100 файлов `standard-001.webp` ... `standard-100.webp` и 20 файлов `premium-gold-01.png` ... `premium-gold-20.png`.
-4. Запустите из корня проекта: `python apply_watch_photo_update.py`
-5. Проверьте изменения и выполните обычный commit/push в `main`.
+INSTALL
+-------
+1. Open:
+   https://github.com/rusovsasha12-create/watch-tycoon-apkrr/upload/main/
+2. Upload the file WATCH_TYCOON_GALAXY_WATCHES.zip to the repository root.
+3. Click Commit changes.
 
-Скрипт обновляет `www/index.html`, `www/premium-case-update.js` и версию кеша в `www/sw.js`. Он заменяет тяжёлый массив встроенных base64-изображений на локальные URL, поэтому стартовый HTML становится заметно легче. Логика выпадения и сохранения коллекции не меняется.
+GitHub Actions will automatically:
+- validate and install all 20 watch images into www/galaxy-assets/watches/
+- commit the images
+- start Android debug and release APK builds.
 
-## Что входит
-
-- 100 стандартных фото — WebP, 192×192, с отдельной рамкой.
-- 20 золотых премиальных фото — PNG, 224×224, с усиленной золотой рамкой.
-- `preview-standard-100.jpg` и `preview-premium-gold-20.jpg` — контактные листы для проверки внешнего вида.
-
-Изображения загружаются по мере отображения коллекции; весь набор не добавляется принудительно в precache Service Worker.
+The Galaxy case code has already been updated to load these 20 image files
+in order. The new image loader expects all 20 files, so do not upload only
+some of them.
