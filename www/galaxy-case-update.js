@@ -55,7 +55,7 @@
   style.textContent = `
     .case.galaxy500{position:relative;overflow:hidden;border:1px solid #bd68ff;background:radial-gradient(ellipse at 50% 0%,#8d32d955,transparent 58%),linear-gradient(145deg,#160629,#090511 75%);box-shadow:0 0 0 1px #b65bff33,0 8px 26px #0007,0 0 24px #a33cff25}
     .case.galaxy500:before{content:'✦';position:absolute;right:13px;top:8px;color:#e5b7ff;text-shadow:0 0 12px #b34aff}
-    .case.galaxy500 .case-photo{width:100%;max-width:180px;aspect-ratio:4/3;object-fit:contain;background:radial-gradient(ellipse at 50% 45%,#241044,#080510 78%);border:1.5px solid #a34ce8;border-radius:12px;padding:5px;box-shadow:0 0 18px #9f48ef55,inset 0 0 18px #8f36d633}
+    .case.galaxy500 .case-photo{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#090313;border:2px solid #a34ce8;border-radius:14px;padding:0;margin:4px auto 10px;box-sizing:border-box;box-shadow:0 0 22px #9f48ef77,0 5px 16px #0008}
     .watch .watch-photo{display:block;width:calc(100% + 18px);aspect-ratio:1/1;object-fit:contain!important;object-position:center;background:radial-gradient(ellipse at 50% 42%,#251044 0%,#0b0b18 74%);border:1.5px solid #9c69d8;border-bottom:1.5px solid #9c69d8;border-radius:12px;box-sizing:border-box;margin:-9px -9px 8px;padding:7px;box-shadow:inset 0 0 18px #9b42e533,0 0 0 1px #ffffff12,0 6px 16px #0006}
     .watch:hover .watch-photo{transform:none}
     .watch.galaxy-watch .watch-photo{object-fit:contain!important;border-color:#c17aff;background:radial-gradient(circle at 50% 42%,#311253,#090313 76%);box-shadow:0 0 15px #a34ce855,inset 0 0 20px #a34ce833}
@@ -80,7 +80,7 @@
       .case.galaxy500 .price{font-size:15px}
       .case.galaxy500 button{min-height:44px;font-size:11px}
     }
-    @media(max-width:380px){.case.galaxy500 .case-photo{max-width:125px}}
+    @media(max-width:380px){.case.galaxy500 .case-photo{width:100%;max-width:100%;aspect-ratio:3/2}}
     @media(prefers-reduced-motion:reduce){.modalbox.galaxy-opening{animation:none!important}}
     html.perf-low .modalbox.galaxy-opening{box-shadow:0 0 12px #a94cff66}
   `;

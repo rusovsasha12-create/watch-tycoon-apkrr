@@ -1,5 +1,5 @@
 /* WATCH TYCOON service worker — refresh for framed PNG watch photos and Galaxy case art. */
-const CACHE_NAME = 'watch-tycoon-img-v19';
+const CACHE_NAME = 'watch-tycoon-img-v20';
 const APP_SHELL = [
   './',
   './index.html',
